@@ -134,8 +134,9 @@ const Login = () => {
                 type="submit"
                 className="btn-login"
                 style={{ width: "100%" }}
+                disabled={loading}
               >
-                Next
+                {loading ? "Next..." : "Next"}
               </button>
               <p className="auth-footer-text">{config.footerText}</p>
             </form>
