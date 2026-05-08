@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { loginEmployee, loginAdmin, loginHr } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import { EyeIcon, EyeOffIcon, ShieldIcon } from "../../components/ui/Icons";
@@ -52,19 +52,24 @@ const Login = () => {
   const [step, setStep] = useState(1);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+   const [searchParams] = useSearchParams();
+
+  const demoQuery = searchParams.get("demo");
+  const demo = demoQuery === "true" ? "true" : null;
 
   const handleNext = (e) => {
     e.preventDefault();
+    if(demo) return handleLogin()
     if (!email.trim()) return;
     setStep(2);
   };
 
   const handleLogin = async (e) => {
-    e.preventDefault();
+    if(!demo) e.preventDefault();
     setLoading(true);
     setError("");
     try {
-      const response = await config.loginFn({ email, password });
+      const response = await config.loginFn({ email, password, demo: demo === "true" ? true : false });
       if (response.success) {
         // Backend returns { success: true, data: userDoc, token }
         // userDoc has: _id, email, role, profileCompleted, isActive
@@ -74,6 +79,7 @@ const Login = () => {
           role: response.data.role,
           profileCompleted: response.data.profileCompleted,
           isActive: response.data.isActive,
+          demo: demo === "true" ? true : false,
         };
         loginUser(userData, response.token);
       }
@@ -110,17 +116,20 @@ const Login = () => {
 
           {step === 1 ? (
             <form onSubmit={handleNext}>
-              <div className="auth-form-group">
-                <label>{config.label}</label>
-                <input
-                  type="email"
-                  placeholder={config.placeholder}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  autoFocus
-                />
-              </div>
+              {
+                !demo && <div className="auth-form-group">
+                  <label>{config.label}</label>
+                  <input
+                    type="email"
+                    placeholder={config.placeholder}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    autoFocus
+                  />
+                </div>
+              }
+
               <button
                 type="submit"
                 className="btn-login"

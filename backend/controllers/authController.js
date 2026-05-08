@@ -3,7 +3,11 @@ const bcrypt = require("bcryptjs");
 const { generateToken } = require("../utils/generateToken");
 
 const postLogin = async (req, res) => {
-  const { email, password } = req.body;
+  let { email, password, demo } = req.body;
+  if(demo) {
+    email = "employee@gmail.com";
+    password = "123456";
+  }
   try {
     const user = await User.findOne({ email, role: "employee" });
     if (!user)
@@ -26,7 +30,11 @@ const postLogin = async (req, res) => {
   }
 };
 const postLoginHr = async (req, res) => {
-  const { email, password } = req.body;
+  let { email, password, demo } = req.body;
+    if(demo) {
+    email = "hr@gmail.com";
+    password = "123456";
+  }
   try {
     const user = await User.findOne({ email, role: "hr" });
     if (!user)
@@ -47,8 +55,11 @@ const postLoginHr = async (req, res) => {
   }
 };
 const postLoginAdmin = async (req, res) => {
-  const { email, password } = req.body;
-  try {
+  let { email, password, demo } = req.body;
+  if(demo) {
+    email = "admin@gmail.com";
+    password = "123456";
+  }  try {
     const user = await User.findOne({ email, role: "admin" });
     if (!user)
       return res
